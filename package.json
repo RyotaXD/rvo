@@ -1,0 +1,1 @@
+{"name":"menu-rvo","version":"1.0.0","main":"NewRvo.cjs","scripts":{"start":"node NewRvo.cjs"},"dependencies":{"@whiskeysockets/baileys":"7.2.3","pino":"^9.0.0","qrcode":"^1.5.4"}}
