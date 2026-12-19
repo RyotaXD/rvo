@@ -5,7 +5,7 @@ const QRCode = require('qrcode');
 const readline = require('readline');
 const baileys = require('@whiskeysockets/baileys');
 const makeWASocket = baileys.default || baileys.makeWASocket || baileys;
-const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, Browsers, downloadMediaMessage, downloadContentFromMessage } = baileys;
+const { useMultiFileAuthState, DisconnectReason, fetchLatestWaWebVersion, Browsers, downloadMediaMessage, downloadContentFromMessage } = baileys;
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 const tanya = (q) => new Promise((res) => rl.question(q, res));
@@ -93,7 +93,7 @@ async function mulai() {
 	const authDir = path.join(__dirname, 'auth_wa');
 	const { state, saveCreds } = await useMultiFileAuthState(authDir);
 	let version;
-	try { ({ version } = await fetchLatestBaileysVersion()); } catch (_) { version = [2, 3000, 1059859139]; }
+	try { const a = await fetchLatestWaWebVersion(); version = a.isLatest ? a.version : [2, 3000, 1059969958]; } catch (_) { version = [2, 3000, 1059969958]; }
 	let pakaiPairing = false;
 	if (!state.creds.registered) {
 		console.log('\n[1] Scan QR Code\n[2] Pairing Code');
