@@ -5,7 +5,7 @@ const QRCode = require('qrcode');
 const readline = require('readline');
 const baileys = require('@whiskeysockets/baileys');
 const makeWASocket = baileys.default || baileys.makeWASocket || baileys;
-const { useMultiFileAuthState, DisconnectReason, fetchLatestWaWebVersion, Browsers, downloadMediaMessage, downloadContentFromMessage } = baileys;
+const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, Browsers, downloadMediaMessage, downloadContentFromMessage } = baileys;
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 const tanya = (q) => new Promise((res) => rl.question(q, res));
@@ -93,37 +93,41 @@ async function mulai() {
 	const authDir = path.join(__dirname, 'auth_wa');
 	const { state, saveCreds } = await useMultiFileAuthState(authDir);
 	let version;
-	try { const a = await fetchLatestWaWebVersion(); version = a.isLatest ? a.version : [2, 3000, 1059969958]; } catch (_) { version = [2, 3000, 1059969958]; }
-	let pakaiPairing = false;
+	try { ({ version } = await fetchLatestBaileysVersion()); } catch (_) { version = [2, 3000, 1059969958]; }
+	let loginMode = '1';
+	let pairingPhone = '';
 	if (!state.creds.registered) {
-		console.log('\n[1] Scan QR Code\n[2] Pairing Code');
-		const pilih = await tanya('Pilih metode (1/2): ');
-		pakaiPairing = pilih.trim() === '2';
+		console.log('\n=========================================');
+		console.log(' RVO BOT - PILIH METODE LOGIN');
+		console.log(' 1. Scan QR Code');
+		console.log(' 2. Pairing Code (Rekomendasi Panel)');
+		console.log('=========================================');
+		loginMode = await tanya('Pilih [1/2]: ');
+		if (loginMode === '2') pairingPhone = (await tanya('Masukkan nomor WA Bot (contoh 62895xxx): ')).replace(/\D/g, '');
 	}
+	const pakaiPairing = loginMode === '2';
 	sock = makeWASocket({
 		version,
 		logger: pino({ level: 'silent' }),
-		printQRInTerminal: !pakaiPairing,
+		printQRInTerminal: false,
 		auth: state,
-		browser: ['Rusdi-BOT', 'Android', '13'],
+		browser: ['Ubuntu', 'Chrome', '20.0.04'],
 		keepAliveIntervalMs: 25000,
 		connectTimeoutMs: 60000,
 		defaultQueryTimeoutMs: 60000,
 		syncFullHistory: false,
-		markOnlineOnConnect: false
+		markOnlineOnConnect: true
 	});
-	if (pakaiPairing && !state.creds.registered) {
-		const nomor = (await tanya('Masukkan Nomor WA (628xxx): ')).replace(/\D/g, '');
+	if (!state.creds.registered && loginMode === '2' && pairingPhone) {
 		setTimeout(async () => {
 			try {
-				let kode;
-				try { kode = await sock.requestPairingCode(nomor, 'RYOTAXD1'); }
-				catch (_) { kode = await sock.requestPairingCode(nomor); }
-				console.log(`\n🔑 PAIRING CODE: ${kode}\n`);
-			} catch (e) {
-				console.error('Gagal request pairing code:', e.message);
-			}
-		}, 3000);
+				let code;
+				try { code = await sock.requestPairingCode(pairingPhone, 'RYOTAEXD'); }
+				catch (_) { code = await sock.requestPairingCode(pairingPhone); }
+				const formatted = code?.match(/.{1,4}/g)?.join('-') || code;
+				console.log(`\n\x1b[32m[PAIRING CODE]\x1b[0m Kode tertaut kamu: \x1b[1m\x1b[33m${formatted}\x1b[0m\n`);
+			} catch (err) { console.error('[PAIRING ERROR]', err.message); }
+		}, 3500);
 	}
 	sock.ev.on('creds.update', saveCreds);
 	sock.ev.on('connection.update', (u) => {
