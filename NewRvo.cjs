@@ -131,7 +131,7 @@ async function mulai() {
 	}
 	sock.ev.on('creds.update', saveCreds);
 	sock.ev.on('connection.update', (u) => {
-		if (u.qr) QRCode.toString(u.qr, { type: 'terminal', small: true }).then((t) => console.log('\n' + t)).catch(() => console.log('\n[QR LINK] ' + u.qr + '\n'));
+		if (u.qr && !pakaiPairing) QRCode.toString(u.qr, { type: 'terminal', small: true }).then((t) => console.log('\n' + t)).catch(() => console.log('\n[QR LINK] ' + u.qr + '\n'));
 		if (u.connection === 'open') {
 			jalan = false;
 			try { rl.close(); } catch (_) {}
