@@ -111,7 +111,7 @@ async function mulai() {
 		logger: pino({ level: 'silent' }),
 		printQRInTerminal: false,
 		auth: state,
-		browser: ['Ubuntu', 'Chrome', '20.0.04'],
+		browser: ['Rusdi-BOT', 'Android', '13'],
 		keepAliveIntervalMs: 25000,
 		connectTimeoutMs: 60000,
 		defaultQueryTimeoutMs: 60000,
