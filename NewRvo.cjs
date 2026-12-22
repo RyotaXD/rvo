@@ -98,9 +98,9 @@ async function mulai() {
 	let pairingPhone = '';
 	if (!state.creds.registered) {
 		console.log('\n=========================================');
-		console.log(' RVO BOT - PILIH METODE LOGIN');
+		console.log(' PILIH METODE LOGIN');
 		console.log(' 1. Scan QR Code');
-		console.log(' 2. Pairing Code (Rekomendasi Panel)');
+		console.log(' 2. Pairing Code');
 		console.log('=========================================');
 		loginMode = await tanya('Pilih [1/2]: ');
 		if (loginMode === '2') pairingPhone = (await tanya('Masukkan nomor WA Bot (contoh 62895xxx): ')).replace(/\D/g, '');
